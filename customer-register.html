@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | CATCHY</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8fc;
+    color: #292333;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 460px;
+    background: white;
+    padding: 38px;
+    border-radius: 20px;
+    box-shadow: 0 8px 35px #24112d12;
+}
+
+.logo {
+    text-align: center;
+    font-size: 35px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+}
+
+.logo span:nth-child(1) { color: #e53935; }
+.logo span:nth-child(2) { color: #2584d8; }
+.logo span:nth-child(3) { color: #8737bd; }
+.logo span:nth-child(4) { color: #777; }
+.logo span:nth-child(5) { color: #ef8126; }
+.logo span:nth-child(6) { color: #54266f; }
+
+.slogan {
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 17px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e3dfe8;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+}
+
+input:focus {
+    border-color: #54266f;
+    box-shadow: 0 0 0 3px #54266f12;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 10px;
+    background: #54266f;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #eaf8ef;
+    color: #187443;
+}
+
+.signin {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 23px;
+    color: #777;
+}
+
+a {
+    color: #54266f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 27px 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+    </div>
+
+    <div class="slogan">
+        Stick With The Taste.
+    </div>
+
+    <h1>Create your account</h1>
+    <p class="subtitle">Join CATCHY and get your favourite food.</p>
+
+    <form id="registerForm">
+
+        <label for="name">Full name</label>
+        <input
+            type="text"
+            id="name"
+            autocomplete="name"
+            minlength="2"
+            maxlength="100"
+            required
+        >
+
+        <label for="email">Email address</label>
+        <input
+            type="email"
+            id="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+        >
+
+        <label for="phone">Phone number</label>
+        <input
+            type="tel"
+            id="phone"
+            autocomplete="tel"
+            maxlength="30"
+            required
+        >
+
+        <label for="password">Create password</label>
+        <input
+            type="password"
+            id="password"
+            autocomplete="new-password"
+            minlength="12"
+            required
+        >
+
+        <label for="confirmPassword">Confirm password</label>
+        <input
+            type="password"
+            id="confirmPassword"
+            autocomplete="new-password"
+            minlength="12"
+            required
+        >
+
+        <button type="submit" id="registerButton">
+            Create Account
+        </button>
+
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <div class="signin">
+        Already have an account?
+        <a href="customer-login.html">Sign in</a>
+    </div>
+
+</div>
+
+<script>
+const form = document.getElementById("registerForm");
+const button = document.getElementById("registerButton");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    message.className = "message";
+    message.textContent = "";
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        message.className = "message error";
+        message.textContent = "Your passwords do not match.";
+        return;
+    }
+
+    if (new TextEncoder().encode(password).length > 72) {
+        message.className = "message error";
+        message.textContent = "Your password is too long. Please use a shorter password.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    try {
+        const response = await fetch("/api/customer/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Registration failed.");
+        }
+
+        message.className = "message success";
+        message.textContent = "Your account has been created successfully!";
+
+        form.reset();
+
+        setTimeout(function() {
+            window.location.href = "index.html";
+        }, 1500);
+
+    } catch (error) {
+        message.className = "message error";
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+</script>
+
+</body>
+</html>

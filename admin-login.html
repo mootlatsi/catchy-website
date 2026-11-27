@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CATCHY | Admin Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: #f7f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 40px 32px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px #24102e12;
+}
+
+.logo {
+    text-align: center;
+    font-size: 39px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 12px;
+}
+
+.logo span:nth-child(1) { color: #ed3434; }
+.logo span:nth-child(2) { color: #2878d0; }
+.logo span:nth-child(3) { color: #8a3fc0; }
+.logo span:nth-child(4) { color: #777; }
+.logo span:nth-child(5) { color: #ef8b25; }
+.logo span:nth-child(6) { color: #52206f; }
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 32px;
+}
+
+h2 {
+    color: #29202e;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.description {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #44394b;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e2dce7;
+    border-radius: 10px;
+    outline: none;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+input:focus {
+    border-color: #682b83;
+    box-shadow: 0 0 0 3px #682b8315;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #582474;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45205c;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    margin-bottom: 18px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.message.success {
+    display: block;
+    background: #edf9f0;
+    color: #237a3c;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="logo">
+        <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+    </div>
+
+    <div class="subtitle">Stick With The Taste.</div>
+
+    <h2>Administrator Login</h2>
+
+    <p class="description">
+        Sign in to manage your CATCHY business.
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <form id="loginForm">
+
+        <label for="email">Admin Email</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your admin email"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" id="loginButton">
+            Sign In
+        </button>
+
+    </form>
+
+    <div class="footer">
+        CATCHY Admin Portal
+    </div>
+
+</div>
+
+<script>
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+async function checkSession() {
+    try {
+        const response = await fetch("/api/admin/session");
+
+        if (response.ok) {
+            window.location.replace("/admin.html");
+        }
+    } catch (error) {
+        // Login form remains available if the server is not running.
+    }
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    message.className = "message";
+    message.textContent = "";
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+        const response = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Login failed.");
+        }
+
+        message.className = "message success";
+        message.textContent = "Login successful. Opening dashboard...";
+
+        window.location.replace("/admin.html");
+
+    } catch (error) {
+        message.className = "message error";
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Sign In";
+    }
+});
+
+checkSession();
+</script>
+
+</body>
+</html>

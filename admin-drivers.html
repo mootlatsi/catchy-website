@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Login | CATCHY</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #f7f5f8;
+    color: #30233a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    border-radius: 20px;
+    padding: 38px;
+    box-shadow: 0 8px 35px rgba(0,0,0,.07);
+}
+
+.logo {
+    text-align: center;
+    font-size: 37px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+}
+
+.logo span:nth-child(1) { color: #ed343e; }
+.logo span:nth-child(2) { color: #2489d8; }
+.logo span:nth-child(3) { color: #8b43bd; }
+.logo span:nth-child(4) { color: #777; }
+.logo span:nth-child(5) { color: #f28a25; }
+.logo span:nth-child(6) { color: #48205f; }
+
+.tagline {
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 32px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.intro {
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+    line-height: 1.6;
+    margin: 0 0 27px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e4dfe8;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #75408e;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 65px;
+}
+
+.show-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #70417f;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.login-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #49245f;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 7px;
+}
+
+.login-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    margin-bottom: 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    color: #a22c35;
+    background: #fff0f0;
+}
+
+.message.success {
+    display: block;
+    color: #236c43;
+    background: #e8f6ed;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: #888;
+}
+
+.footer a {
+    color: #70417f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.security-note {
+    background: #f7f4f9;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 20px;
+    font-size: 11px;
+    color: #777;
+    line-height: 1.6;
+    text-align: center;
+}
+
+@media(max-width:480px) {
+    .login-card {
+        padding: 28px 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="login-card">
+
+    <div class="logo">
+        <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+    </div>
+
+    <div class="tagline">Stick With The Taste.</div>
+
+    <h1>Driver Login</h1>
+
+    <p class="intro">
+        Sign in to access your assigned CATCHY deliveries
+        and manage your delivery status.
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <form id="loginForm">
+
+        <div class="field">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                autocomplete="username"
+                required
+                placeholder="Enter your driver email"
+            >
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+
+            <div class="password-wrap">
+                <input
+                    type="password"
+                    id="password"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Enter your password"
+                >
+
+                <button
+                    type="button"
+                    class="show-password"
+                    id="showPassword"
+                >
+                    Show
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="login-button" id="loginButton">
+            SIGN IN
+        </button>
+
+    </form>
+
+    <div class="security-note">
+        Driver accounts are created and managed by CATCHY administrators.
+        If you do not have an account, contact the CATCHY administrator.
+    </div>
+
+    <div class="footer">
+        <a href="/">Back to CATCHY</a>
+    </div>
+
+</main>
+
+<script>
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+const passwordInput = document.getElementById("password");
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+async function checkDriverSession() {
+    try {
+        const response = await fetch("/api/driver/session", {
+            credentials: "same-origin"
+        });
+
+        if (response.ok) {
+            window.location.replace("/driver.html");
+        }
+    } catch (error) {
+        console.error("Session check failed.");
+    }
+}
+
+document.getElementById("showPassword").addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+
+    document.getElementById("showPassword").textContent =
+        isPassword ? "Hide" : "Show";
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    message.textContent = "";
+    message.className = "message";
+
+    button.disabled = true;
+    button.textContent = "SIGNING IN...";
+
+    try {
+        const response = await fetch("/api/driver/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                password: passwordInput.value
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to sign in.");
+        }
+
+        showMessage("Login successful. Opening your dashboard...", "success");
+
+        window.location.replace("/driver.html");
+
+    } catch (error) {
+        showMessage(error.message, "error");
+
+        button.disabled = false;
+        button.textContent = "SIGN IN";
+    }
+});
+
+checkDriverSession();
+</script>
+
+</body>
+</html>

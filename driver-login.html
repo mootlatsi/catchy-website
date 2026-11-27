@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CATCHY Driver</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f7f5f8;color:#30233a}
+header{background:#fff;padding:20px 16px 14px;text-align:center;box-shadow:0 2px 12px #0000000b;position:sticky;top:0;z-index:10}
+.brand{font-size:44px;font-weight:900;letter-spacing:-1px;line-height:1}
+.c1{color:#E53935}
+.c2{color:#2196F3}
+.c3{color:#8E44AD}
+.c4{color:#808080}
+.c5{color:#F39C12}
+.c6{color:#51205F}
+.slogan{font-weight:bold;color:#51205F;margin-top:6px;font-size:14px;letter-spacing:.5px}
+main{max-width:480px;margin:auto;padding:18px}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #00000008;border:1px solid #eee9f0}
+.card h3{margin:0 0 8px;color:#51205F}
+label{font-size:13px;font-weight:bold;color:#30233a}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 12px;font:inherit}
+input:focus,select:focus{outline:2px solid #2196F3;border-color:#2196F3}
+button{width:100%;padding:15px;border:0;border-radius:12px;font-weight:bold;cursor:pointer;font-size:16px;margin-top:8px}
+.btn-start{background:#51205F;color:#fff}
+.btn-start:active{transform:scale(.98)}
+.btn-stop{background:#E53935;color:#fff}
+.btn-small{background:#fff;color:#51205F;border:1px solid #ddd;padding:11px;font-size:14px}
+.status{padding:13px;border-radius:10px;background:#FFF8E1;color:#51205F;text-align:center;font-weight:bold;margin-top:12px;border:1px solid #FFE0B2}
+.status.live{background:#E8F5E9;color:#1b5e20;border-color:#C8E6C9}
+#log{font-size:13px;color:#777;white-space:pre-wrap;margin-top:10px;line-height:1.5}
+.badge{display:inline-block;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin:4px 4px 0 0}
+.badge-red{background:#FFEBEE;color:#E53935}
+.badge-blue{background:#E3F2FD;color:#2196F3}
+.badge-orange{background:#FFF3E0;color:#F39C12}
+.badge-purple{background:#F3E5F5;color:#8E44AD}
+.badge-dark{background:#F3E5F5;color:#51205F}
+.footer{text-align:center;color:#999;font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="c1">C</span><span class="c2">A</span><span class="c3">T</span><span class="c4">C</span><span class="c5">H</span><span class="c6">Y</span></div>
+  <div class="slogan">DRIVER • Stick With The Taste</div>
+</header>
+
+<main>
+  <div class="card">
+    <div>
+      <span class="badge badge-red">● LIVE GPS</span>
+      <span class="badge badge-blue">JOBURG</span>
+      <span class="badge badge-orange">CATCHY</span>
+      <span class="badge badge-dark">DRIVER</span>
+    </div>
+    <br>
+    <label>Order ID</label>
+    <input id="orderId" placeholder="e.g. CAT-173247...">
+
+    <label>Your Name</label>
+    <input id="driverName" placeholder="e.g. Thabo">
+
+    <label>Status</label>
+    <select id="status">
+      <option>On the way</option>
+      <option>Picked up</option>
+      <option>Arriving</option>
+      <option>Completed</option>
+    </select>
+
+    <button id="startBtn" class="btn-start">▶ START GPS SHARING</button>
+    <button id="stopBtn" class="btn-stop" style="display:none">■ STOP GPS</button>
+
+    <div class="status" id="statusText">GPS OFF</div>
+    <div id="log"></div>
+  </div>
+
+  <div class="card">
+    <h3>How it works</h3>
+    <p style="line-height:1.7;color:#555;margin:0">
+      1. Enter Order ID from admin<br>
+      2. Tap <b>START GPS SHARING</b><br>
+      3. Keep this page open while driving<br>
+      4. Customer watches you live on <b>CATCHY</b> map
+    </p>
+    <button class="btn-small" onclick="document.getElementById('orderId').value='';document.getElementById('orderId').focus()">Clear Order ID</button>
+  </div>
+
+  <div class="footer">© <span class="c1">C</span><span class="c2">A</span><span class="c3">T</span><span class="c4">C</span><span class="c5">H</span><span class="c6">Y</span> • Stick With The Taste</div>
+</main>
+
+<script>
+let watchId = null;
+const log = (m) => {
+  const el = document.getElementById("log");
+  el.textContent = m + "\n" + el.textContent;
+};
+
+async function send(lat, lng) {
+  const orderId = document.getElementById("orderId").value.trim();
+  const status = document.getElementById("status").value;
+  const driverName = document.getElementById("driverName").value.trim();
+  if (!orderId) return;
+  try {
+    const r = await fetch("/api/driver/update-location", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, lat, lng, status, driverName })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Failed");
+    const st = document.getElementById("statusText");
+    st.textContent = "LIVE • " + lat.toFixed(5) + ", " + lng.toFixed(5) + " • " + new Date().toLocaleTimeString();
+    st.classList.add("live");
+  } catch (e) {
+    log("Error: " + e.message);
+  }
+}
+
+document.getElementById("startBtn").onclick = () => {
+  const orderId = document.getElementById("orderId").value.trim();
+  if (!orderId) return alert("Enter Order ID first");
+  if (!navigator.geolocation) return alert("GPS not supported on this phone");
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("stopBtn").style.display = "block";
+  document.getElementById("statusText").textContent = "Starting GPS...";
+  watchId = navigator.geolocation.watchPosition(
+    pos => send(pos.coords.latitude, pos.coords.longitude),
+    err => log("GPS Error: " + err.message),
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+  );
+  log("GPS started for " + orderId);
+};
+
+document.getElementById("stopBtn").onclick = () => {
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+  document.getElementById("startBtn").style.display = "block";
+  document.getElementById("stopBtn").style.display = "none";
+  const st = document.getElementById("statusText");
+  st.textContent = "GPS OFF";
+  st.classList.remove("live");
+};
+</script>
+</body>
+</html>

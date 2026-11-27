@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | CATCHY</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f8;color:#30233a}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.logo span:nth-child(1){color:#ed3434}.logo span:nth-child(2){color:#2584d8}.logo span:nth-child(3){color:#8a43bd}.logo span:nth-child(4){color:#777}.logo span:nth-child(5){color:#ed852b}.logo span:nth-child(6){color:#51216e}
+nav a{color:#54266f;text-decoration:none;font-weight:bold;margin-left:20px}
+main{max-width:1100px;margin:40px auto;padding:0 20px}
+h1{margin-bottom:8px}
+.muted{color:#777;line-height:1.5}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:22px;margin-top:25px}
+.card{background:white;border-radius:16px;padding:24px;box-shadow:0 5px 20px #00000009}
+.field{margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font:inherit;background:white}
+textarea{resize:vertical;min-height:75px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.option{display:flex;align-items:center;gap:10px;border:1px solid #eee;padding:13px;border-radius:10px;margin-bottom:10px;cursor:pointer}
+.option input{width:auto}
+.summary-line{display:flex;justify-content:space-between;gap:12px;margin:15px 0;color:#625b67}
+.total{font-size:21px;font-weight:bold;color:#54266f;border-top:1px solid #eee;padding-top:17px}
+button{width:100%;background:#54266f;color:white;border:0;border-radius:9px;padding:15px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:12px}
+button:hover{background:#3e1955}
+.notice{background:#f5eff9;padding:14px;border-radius:10px;font-size:13px;line-height:1.5;color:#624b70}
+#message{font-size:14px;margin-top:14px}
+@media(max-width:750px){header{padding:16px;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}.layout{grid-template-columns:1fr}main{margin:25px auto}}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo"><span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span></div>
+  <nav>
+    <a href="/">Menu</a>
+    <a href="/customer-account.html">My Account</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Checkout</h1>
+  <p class="muted">Review your order and provide your details.</p>
+
+  <div class="layout">
+    <section class="card">
+      <h2>Your Details</h2>
+
+      <form id="checkoutForm">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" maxlength="100" required placeholder="Your full name">
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" type="tel" maxlength="30" required placeholder="Your phone number">
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" maxlength="254" placeholder="Your email address">
+          </div>
+        </div>
+
+        <h2>Collection or Delivery</h2>
+
+        <label class="option">
+          <input type="radio" name="fulfilment" value="Delivery" checked>
+          <span>🚚 Delivery</span>
+        </label>
+
+        <label class="option">
+          <input type="radio" name="fulfilment" value="Collection">
+          <span>🛍️ Collection</span>
+        </label>
+
+        <div id="deliveryFields">
+          <div class="field">
+            <label for="address">Delivery address</label>
+            <textarea id="address" maxlength="500" placeholder="Street address, suburb, city and province"></textarea>
+          </div>
+          <div class="field">
+            <label for="instructions">Delivery instructions (optional)</label>
+            <textarea id="instructions" maxlength="500" placeholder="Directions, gate code or landmarks"></textarea>
+          </div>
+        </div>
+
+        <h2>Payment Method</h2>
+
+        <label class="option">
+          <input type="radio" name="payment" value="Card" required>
+          <span>💳 Debit or Credit Card</span>
+        </label>
+
+        <label class="option">
+          <input type="radio" name="payment" value="EFT">
+          <span>🏦 Instant EFT</span>
+        </label>
+
+        <label class="option">
+          <input type="radio" name="payment" value="Cash">
+          <span>💵 Cash on Collection / Delivery</span>
+        </label>
+
+        <div class="notice">
+          Payment processing will be activated after we connect a secure payment provider. This page does not collect card numbers or banking passwords.
+        </div>
+
+        <p id="message" class="muted"></p>
+        <button type="submit">Continue to Place Order</button>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h2>Order Summary</h2>
+      <div id="cartItems"><p class="muted">Loading your cart...</p></div>
+      <div class="summary-line"><span>Subtotal</span><strong id="subtotal">R0.00</strong></div>
+      <div class="summary-line"><span>Delivery fee</span><strong id="deliveryFee">Calculated later</strong></div>
+      <div class="summary-line total"><span>Total</span><strong id="total">R0.00</strong></div>
+      <p class="muted">Your final delivery fee and total will be confirmed before payment.</p>
+    </aside>
+  </div>
+</main>
+
+<script>
+let cart=[];
+let subtotal=0;
+
+function loadCart(){
+  try{
+    cart=JSON.parse(localStorage.getItem("catchyCart")||"[]");
+    if(!Array.isArray(cart))cart=[];
+  }catch(error){cart=[]}
+
+  const container=document.getElementById("cartItems");
+  container.innerHTML="";
+  subtotal=0;
+
+  if(cart.length===0){
+    container.innerHTML="<p class='muted'>Your cart is empty. Return to the menu to add food.</p>";
+  }
+
+  cart.forEach(item=>{
+    const quantity=Number(item.quantity)||1;
+    const price=Number(item.price)||0;
+    const lineTotal=quantity*price;
+    subtotal+=lineTotal;
+
+    const line=document.createElement("div");
+    line.className="summary-line";
+
+    const name=document.createElement("span");
+    name.textContent=(item.name||"Food item")+" × "+quantity;
+
+    const amount=document.createElement("strong");
+    amount.textContent="R"+lineTotal.toFixed(2);
+
+    line.append(name,amount);
+    container.append(line);
+  });
+
+  document.getElementById("subtotal").textContent="R"+subtotal.toFixed(2);
+  document.getElementById("total").textContent="R"+subtotal.toFixed(2);
+}
+
+document.querySelectorAll('input[name="fulfilment"]').forEach(input=>{
+  input.addEventListener("change",()=>{
+    document.getElementById("deliveryFields").hidden=
+      document.querySelector('input[name="fulfilment"]:checked').value==="Collection";
+  });
+});
+
+document.getElementById("checkoutForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const message=document.getElementById("message");
+
+  if(cart.length===0){
+    message.textContent="Your cart is empty. Please add items before checking out.";
+    return;
+  }
+
+  message.textContent="The checkout form is ready. We will connect customer accounts, order submission and secure payment processing during the backend integration stage.";
+});
+
+loadCart();
+</script>
+</body>
+</html>

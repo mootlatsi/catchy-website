@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Dashboard | CATCHY</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f8;color:#30233a}
+header{background:white;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 2px 12px #00000008}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px}
+.logo span:nth-child(1){color:#ed343e}
+.logo span:nth-child(2){color:#2489d8}
+.logo span:nth-child(3){color:#8b43bd}
+.logo span:nth-child(4){color:#777}
+.logo span:nth-child(5){color:#f28a25}
+.logo span:nth-child(6){color:#48205f}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.logout{background:#49245f;color:white}
+.container{width:92%;max-width:1050px;margin:30px auto}
+.heading{margin-bottom:23px}
+.heading h1{margin:0 0 8px;font-size:28px}
+.heading p{margin:0;color:#777;line-height:1.5;font-size:14px}
+.welcome{background:white;border-radius:15px;padding:20px;margin-bottom:20px;box-shadow:0 3px 14px #00000005}
+.welcome strong{font-size:18px}
+.welcome p{margin:7px 0 0;color:#777;font-size:13px}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 14px #00000005}
+.card h2{font-size:19px;margin:0 0 16px}
+.order{border:1px solid #eee8f0;border-radius:12px;padding:18px;margin-bottom:15px}
+.order:last-child{margin-bottom:0}
+.order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.order-id{font-weight:bold;color:#49245f}
+.status{font-size:12px;background:#f0edf3;color:#49245f;padding:7px 10px;border-radius:20px;font-weight:bold}
+.details{font-size:13px;line-height:1.8;color:#62586a}
+.details strong{color:#30233a}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.primary{background:#49245f;color:white}
+.secondary{background:#eee9f2;color:#49245f}
+.danger{background:#fff0f0;color:#a22c35}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{padding:12px;border:1px solid #e4dfe8;border-radius:9px;background:white;min-width:155px}
+.message{display:none;padding:12px 14px;border-radius:9px;margin-bottom:15px;font-size:13px;line-height:1.5}
+.message.error{display:block;background:#fff0f0;color:#a22c35}
+.message.success{display:block;background:#e8f6ed;color:#236c43}
+.message.info{display:block;background:#f0edf3;color:#49245f}
+.empty{text-align:center;color:#888;padding:35px 15px;font-size:14px;line-height:1.6}
+.gps-note{font-size:12px;color:#777;line-height:1.6;margin-top:12px}
+.gps-active{color:#237a4c;font-weight:bold}
+@media(max-width:600px){
+header{padding:14px 5%}
+.logo{font-size:22px}
+.container{margin:22px auto}
+.card{padding:17px}
+.heading h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+    </div>
+    <button class="logout" id="logoutButton">SIGN OUT</button>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Driver Dashboard</h1>
+        <p>Manage your assigned deliveries and share your live delivery location.</p>
+    </section>
+
+    <section class="welcome">
+        <strong>Welcome, <span id="driverName">Driver</span></strong>
+        <p id="driverEmail"></p>
+    </section>
+
+    <section class="card">
+        <h2>Your Deliveries</h2>
+        <div id="message" class="message"></div>
+        <div id="orders">
+            <div class="empty">Loading your assigned deliveries...</div>
+        </div>
+        <p class="gps-note">
+            Your location is shared with the customer only while you have
+            started GPS tracking for their assigned delivery.
+        </p>
+    </section>
+
+</main>
+
+<script>
+let assignedOrders = [];
+let activeOrderId = null;
+let watchId = null;
+let gpsSending = false;
+let lastPosition = null;
+
+const ordersContainer = document.getElementById("orders");
+const messageBox = document.getElementById("message");
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function showMessage(text, type = "info") {
+    messageBox.textContent = text;
+    messageBox.className = "message " + type;
+}
+
+function clearMessage() {
+    messageBox.textContent = "";
+    messageBox.className = "message";
+}
+
+async function api(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            ...(options.headers || {})
+        }
+    });
+
+    if (response.status === 401) {
+        stopGPS();
+        window.location.replace("/driver-login.html");
+        throw new Error("Your driver session has expired.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || "Something went wrong.");
+    }
+
+    return data;
+}
+
+async function loadSession() {
+    try {
+        const data = await api("/api/driver/session");
+
+        document.getElementById("driverName").textContent =
+            data.driver.name;
+
+        document.getElementById("driverEmail").textContent =
+            data.driver.email;
+
+        await loadOrders();
+
+    } catch (error) {
+        window.location.replace("/driver-login.html");
+    }
+}
+
+async function loadOrders() {
+    const data = await api("/api/driver/orders");
+
+    assignedOrders = Array.isArray(data.orders) ? data.orders : [];
+
+    renderOrders();
+}
+
+function renderOrders() {
+    if (!assignedOrders.length) {
+        ordersContainer.innerHTML = `
+            <div class="empty">
+                You do not have any active deliveries assigned yet.<br>
+                Please wait for the CATCHY administrator to assign an order.
+            </div>
+        `;
+        return;
+    }
+
+    ordersContainer.innerHTML = assignedOrders.map(order => {
+        const isActive = activeOrderId === order.id;
+
+        const items = Array.isArray(order.items)
+            ? order.items.map(item =>
+                escapeHTML(item.name) + " × " + escapeHTML(item.quantity)
+              ).join(", ")
+            : "Order items unavailable";
+
+        return `
+            <article class="order">
+                <div class="order-top">
+                    <span class="order-id">${escapeHTML(order.id)}</span>
+                    <span class="status">${escapeHTML(order.status)}</span>
+                </div>
+
+                <div class="details">
+                    <strong>Customer:</strong> ${escapeHTML(order.customer)}<br>
+                    <strong>Phone:</strong> ${escapeHTML(order.phone)}<br>
+                    <strong>Delivery address:</strong> ${escapeHTML(order.address)}<br>
+                    <strong>Items:</strong> ${items}<br>
+                    <strong>Order total:</strong> R${Number(order.total || 0).toFixed(2)}
+                </div>
+
+                <div class="actions">
+                    <button
+                        class="primary"
+                        onclick="startGPS('${escapeHTML(order.id)}')"
+                        ${isActive ? "disabled" : ""}
+                    >
+                        ${isActive ? "GPS ACTIVE" : "START LIVE GPS"}
+                    </button>
+
+                    <select id="status-${escapeHTML(order.id)}">
+                        <option value="On the way">On the way</option>
+                        <option value="Arriving">Arriving</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                    <button
+                        class="secondary"
+                        onclick="updateStatus('${escapeHTML(order.id)}')"
+                    >
+                        UPDATE STATUS
+                    </button>
+
+                    ${isActive ? `
+                        <button class="danger" onclick="stopGPS()">
+                            STOP GPS
+                        </button>
+                    ` : ""}
+                </div>
+
+                ${isActive ? `
+                    <p class="gps-note gps-active">
+                        Live GPS is active for this delivery.
+                    </p>
+                ` : ""}
+            </article>
+        `;
+    }).join("");
+}
+
+async function sendLocation(orderId, position, status) {
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+
+    return api("/api/driver/update-location", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            orderId,
+            latitude,
+            longitude,
+            status
+        })
+    });
+}
+
+function startGPS(orderId) {
+    clearMessage();
+
+    if (!navigator.geolocation) {
+        showMessage("This browser does not support GPS location.", "error");
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        showMessage(
+            "Live GPS requires a secure HTTPS connection. It can also work on localhost for testing.",
+            "error"
+        );
+        return;
+    }
+
+    if (activeOrderId) {
+        showMessage("Stop the current GPS session before starting another delivery.", "error");
+        return;
+    }
+
+    const order = assignedOrders.find(item => item.id === orderId);
+
+    if (!order) {
+        showMessage("This delivery is no longer assigned to your account.", "error");
+        return;
+    }
+
+    activeOrderId = orderId;
+    lastPosition = null;
+
+    renderOrders();
+
+    showMessage("Requesting GPS permission from your device...", "info");
+
+    watchId = navigator.geolocation.watchPosition(
+        async position => {
+            if (activeOrderId !== orderId) return;
+
+            lastPosition = position;
+
+            if (gpsSending) return;
+
+            gpsSending = true;
+
+            try {
+                await sendLocation(orderId, position, "On the way");
+
+                showMessage(
+                    "Your live location is being shared with the customer.",
+                    "success"
+                );
+
+                const currentOrder = assignedOrders.find(
+                    item => item.id === orderId
+                );
+
+                if (currentOrder) {
+                    currentOrder.status = "On the way";
+                }
+
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                gpsSending = false;
+            }
+        },
+
+        error => {
+            stopGPS();
+
+            const messages = {
+                1: "Location permission was denied. Allow location access in your browser settings.",
+                2: "Your device could not determine your location. Check your GPS settings.",
+                3: "GPS timed out. Please try again."
+            };
+
+            showMessage(
+                messages[error.code] || "Unable to access your location.",
+                "error"
+            );
+        },
+
+        {
+            enableHighAccuracy: true,
+            maximumAge: 5000,
+            timeout: 20000
+        }
+    );
+}
+
+async function updateStatus(orderId) {
+    clearMessage();
+
+    const select = document.getElementById("status-" + orderId);
+
+    if (!select) return;
+
+    const status = select.value;
+
+    if (status === "Completed") {
+        if (!confirm("Confirm that this delivery has been completed?")) {
+            return;
+        }
+    }
+
+    if (activeOrderId !== orderId) {
+        showMessage(
+            "Start live GPS for this delivery before updating its status.",
+            "error"
+        );
+        return;
+    }
+
+    if (!lastPosition) {
+        showMessage(
+            "Waiting for your GPS location. Please try again in a moment.",
+            "info"
+        );
+        return;
+    }
+
+    try {
+        await sendLocation(orderId, lastPosition, status);
+
+        if (status === "Completed") {
+            stopGPS();
+
+            assignedOrders = assignedOrders.filter(
+                order => order.id !== orderId
+            );
+
+            renderOrders();
+
+            showMessage("Delivery marked as completed.", "success");
+            return;
+        }
+
+        const order = assignedOrders.find(item => item.id === orderId);
+
+        if (order) order.status = status;
+
+        renderOrders();
+
+        showMessage("Delivery status updated successfully.", "success");
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+function stopGPS() {
+    if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+    }
+
+    watchId = null;
+    activeOrderId = null;
+    lastPosition = null;
+    gpsSending = false;
+
+    if (assignedOrders.length) {
+        renderOrders();
+    }
+}
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    stopGPS();
+
+    try {
+        await api("/api/driver/logout", {
+            method: "POST"
+        });
+    } catch (error) {
+        // Continue to login if the session has already expired.
+    }
+
+    window.location.replace("/driver-login.html");
+});
+
+loadSession();
+
+// Refresh assigned deliveries periodically, without interrupting GPS.
+setInterval(async () => {
+    if (document.hidden || activeOrderId) return;
+
+    try {
+        await loadOrders();
+    } catch (error) {
+        console.error("Could not refresh deliveries.");
+    }
+}, 20000);
+</script>
+
+</body>
+</html>

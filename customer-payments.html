@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Methods | CATCHY</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f8;color:#30233a}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.logo span:nth-child(1){color:#ed3434}.logo span:nth-child(2){color:#2584d8}.logo span:nth-child(3){color:#8a43bd}.logo span:nth-child(4){color:#777}.logo span:nth-child(5){color:#ed852b}.logo span:nth-child(6){color:#51216e}
+nav a{color:#54266f;text-decoration:none;font-weight:bold;margin-left:20px}
+main{max-width:900px;margin:40px auto;padding:0 20px}
+h1{margin-bottom:8px}
+.muted{color:#777;line-height:1.5}
+.card{background:white;border-radius:16px;padding:25px;margin-top:24px;box-shadow:0 5px 20px #00000009}
+.method{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #eee}
+.method:last-child{border-bottom:0}
+.method-icon{width:52px;height:52px;background:#f3edf7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
+.method h3{margin:0 0 5px}
+.method p{margin:0;font-size:13px;color:#777}
+.badge{margin-left:auto;background:#e9f6ed;color:#267548;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.notice{background:#f5eff9;padding:16px;border-radius:10px;font-size:13px;line-height:1.6;color:#624b70}
+button{background:#54266f;color:white;border:0;border-radius:9px;padding:13px 19px;font-weight:bold;cursor:pointer}
+@media(max-width:600px){header{padding:16px;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}main{margin:25px auto}.method{align-items:flex-start}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo"><span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span></div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/customer-account.html">My Account</a>
+    <a href="/customer-orders.html">My Orders</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Payment Methods</h1>
+  <p class="muted">Choose how you would like to pay for your CATCHY orders.</p>
+
+  <section class="card">
+    <h2>Available Payment Options</h2>
+
+    <div class="method">
+      <div class="method-icon">💳</div>
+      <div>
+        <h3>Debit & Credit Card</h3>
+        <p>Pay securely using supported bank cards.</p>
+      </div>
+      <span class="badge">Planned</span>
+    </div>
+
+    <div class="method">
+      <div class="method-icon">🏦</div>
+      <div>
+        <h3>Instant EFT</h3>
+        <p>Pay directly from your participating bank.</p>
+      </div>
+      <span class="badge">Planned</span>
+    </div>
+
+    <div class="method">
+      <div class="method-icon">💵</div>
+      <div>
+        <h3>Cash on Collection / Delivery</h3>
+        <p>Pay in cash where this option is offered.</p>
+      </div>
+      <span class="badge">Planned</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Saved Bank Cards</h2>
+    <p class="muted">Your linked payment methods will appear here when secure payment processing is connected.</p>
+    <div class="notice">
+      **Your security matters.** CATCHY will not store your full card number, CVV or online banking password. Card payments will be handled by a secure payment provider.
+    </div>
+  </section>
+</main>
+</body>
+</html>

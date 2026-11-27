@@ -1,0 +1,607 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track My Order | CATCHY</title>
+
+<link
+ rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f5f8;
+ color:#30233a;
+}
+
+header{
+ background:white;
+ padding:18px 6%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ box-shadow:0 2px 12px rgba(0,0,0,.05);
+}
+
+.logo{
+ font-size:29px;
+ font-weight:900;
+ letter-spacing:-1.5px;
+ text-decoration:none;
+}
+
+.logo span:nth-child(1){color:#ed3434}
+.logo span:nth-child(2){color:#2585d8}
+.logo span:nth-child(3){color:#8b42bd}
+.logo span:nth-child(4){color:#777}
+.logo span:nth-child(5){color:#f28b25}
+.logo span:nth-child(6){color:#52206f}
+
+.header-link{
+ color:#51216d;
+ text-decoration:none;
+ font-weight:700;
+}
+
+.container{
+ width:90%;
+ max-width:1050px;
+ margin:35px auto;
+}
+
+.heading{
+ text-align:center;
+ margin-bottom:25px;
+}
+
+.heading h1{
+ margin:0 0 9px;
+ font-size:30px;
+}
+
+.heading p{
+ color:#777;
+ margin:0;
+ line-height:1.5;
+}
+
+.card{
+ background:white;
+ padding:25px;
+ border-radius:18px;
+ box-shadow:0 5px 22px rgba(0,0,0,.06);
+ margin-bottom:22px;
+}
+
+.search-row{
+ display:flex;
+ gap:10px;
+}
+
+input{
+ flex:1;
+ min-width:0;
+ padding:15px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-size:15px;
+ outline:none;
+}
+
+input:focus{
+ border-color:#71318e;
+}
+
+button{
+ border:0;
+ background:#64277f;
+ color:white;
+ padding:0 25px;
+ border-radius:10px;
+ font-weight:700;
+ cursor:pointer;
+ font-size:14px;
+}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.message{
+ margin-top:14px;
+ font-size:14px;
+ color:#777;
+}
+
+.status-header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
+.status-pill{
+ display:inline-block;
+ padding:8px 14px;
+ border-radius:30px;
+ background:#f1e8f7;
+ color:#64277f;
+ font-size:13px;
+ font-weight:700;
+}
+
+.order-number{
+ color:#777;
+ font-size:13px;
+ margin-top:8px;
+}
+
+.progress{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ margin-top:28px;
+}
+
+.progress-step{
+ text-align:center;
+ color:#aaa;
+ font-size:12px;
+ font-weight:700;
+}
+
+.progress-circle{
+ width:34px;
+ height:34px;
+ border-radius:50%;
+ background:#eee;
+ margin:0 auto 9px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#888;
+ font-size:14px;
+}
+
+.progress-step.active{
+ color:#64277f;
+}
+
+.progress-step.active .progress-circle{
+ background:#64277f;
+ color:white;
+}
+
+.progress-step.complete .progress-circle{
+ background:#258b57;
+ color:white;
+}
+
+.details-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px;
+ margin-top:22px;
+}
+
+.detail{
+ background:#faf9fb;
+ padding:16px;
+ border-radius:12px;
+}
+
+.detail small{
+ display:block;
+ color:#888;
+ margin-bottom:7px;
+}
+
+.detail strong{
+ font-size:15px;
+ overflow-wrap:anywhere;
+}
+
+.map-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:15px;
+}
+
+.map-heading h2{
+ margin:0;
+ font-size:19px;
+}
+
+.location-message{
+ font-size:13px;
+ color:#777;
+}
+
+#map{
+ height:380px;
+ width:100%;
+ border-radius:14px;
+ background:#eee;
+ z-index:1;
+}
+
+.updated{
+ color:#888;
+ font-size:12px;
+ margin-top:12px;
+}
+
+.hidden{
+ display:none;
+}
+
+@media(max-width:600px){
+ header{padding:16px 5%}
+ .logo{font-size:25px}
+ .container{width:92%;margin:25px auto}
+ .card{padding:18px}
+ .heading h1{font-size:25px}
+ .search-row{flex-direction:column}
+ button{padding:15px}
+ .details-grid{grid-template-columns:1fr}
+ #map{height:300px}
+ .progress{gap:3px}
+ .progress-step{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a href="/" class="logo" aria-label="CATCHY home">
+  <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+ </a>
+
+ <a href="/customer-orders.html" class="header-link">My Orders</a>
+</header>
+
+<main class="container">
+
+ <div class="heading">
+  <h1>Track Your Order</h1>
+  <p>Follow your CATCHY delivery and see your driver's latest location.</p>
+ </div>
+
+ <section class="card">
+  <form id="trackingForm" class="search-row">
+   <input
+    id="orderId"
+    type="text"
+    placeholder="Enter your order number"
+    autocomplete="off"
+    required
+   >
+   <button id="trackButton" type="submit">TRACK MY ORDER</button>
+  </form>
+
+  <div id="message" class="message">
+   Enter your order number to view its tracking information.
+  </div>
+ </section>
+
+ <section id="trackingContent" class="hidden">
+
+  <div class="card">
+   <div class="status-header">
+    <div>
+     <strong>Order status</strong>
+     <div id="orderNumber" class="order-number"></div>
+    </div>
+    <span id="statusPill" class="status-pill">Loading...</span>
+   </div>
+
+   <div class="progress">
+    <div class="progress-step" id="step1">
+     <div class="progress-circle">1</div>
+     <span>Order placed</span>
+    </div>
+
+    <div class="progress-step" id="step2">
+     <div class="progress-circle">2</div>
+     <span>Confirmed</span>
+    </div>
+
+    <div class="progress-step" id="step3">
+     <div class="progress-circle">3</div>
+     <span>On the way</span>
+    </div>
+
+    <div class="progress-step" id="step4">
+     <div class="progress-circle">4</div>
+     <span>Completed</span>
+    </div>
+   </div>
+
+   <div class="details-grid">
+    <div class="detail">
+     <small>Order number</small>
+     <strong id="detailOrderId">—</strong>
+    </div>
+
+    <div class="detail">
+     <small>Order total</small>
+     <strong id="detailTotal">—</strong>
+    </div>
+
+    <div class="detail">
+     <small>Order type</small>
+     <strong id="detailType">—</strong>
+    </div>
+
+    <div class="detail">
+     <small>Driver</small>
+     <strong id="detailDriver">Waiting for assignment</strong>
+    </div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="map-heading">
+    <h2>Live driver location</h2>
+    <span id="locationStatus" class="location-message">
+     Waiting for driver location
+    </span>
+   </div>
+
+   <div id="map"></div>
+
+   <div id="lastUpdated" class="updated">
+    The map will update when your driver shares their GPS location.
+   </div>
+  </div>
+
+ </section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const form = document.getElementById("trackingForm");
+const orderInput = document.getElementById("orderId");
+const trackButton = document.getElementById("trackButton");
+const message = document.getElementById("message");
+const trackingContent = document.getElementById("trackingContent");
+
+let currentOrderId = "";
+let refreshTimer = null;
+let map = null;
+let driverMarker = null;
+
+function setMessage(text, isError = false){
+ message.textContent = text;
+ message.style.color = isError ? "#c0392b" : "#777";
+}
+
+function formatMoney(value){
+ const amount = Number(value);
+
+ if(!Number.isFinite(amount)){
+  return "—";
+ }
+
+ return "R" + amount.toFixed(2);
+}
+
+function initialiseMap(){
+ if(map) return;
+
+ map = L.map("map").setView([-26.2041, 28.0473], 11);
+
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 19
+ }).addTo(map);
+}
+
+function updateProgress(status){
+ const stages = ["step1","step2","step3","step4"];
+
+ stages.forEach(id => {
+  document.getElementById(id).classList.remove("active","complete");
+ });
+
+ let current = 1;
+
+ if(status === "Confirmed" || status === "Driver assigned"){
+  current = 2;
+ }else if(
+  status === "On the way" ||
+  status === "Arriving"
+ ){
+  current = 3;
+ }else if(status === "Completed"){
+  current = 4;
+ }else if(status === "Cancelled"){
+  current = 0;
+ }
+
+ stages.forEach((id,index) => {
+  const element = document.getElementById(id);
+
+  if(current === 0) return;
+
+  if(index + 1 < current){
+   element.classList.add("complete");
+  }else if(index + 1 === current){
+   element.classList.add("active");
+  }
+ });
+}
+
+function updateDriverLocation(tracking){
+ const locationStatus = document.getElementById("locationStatus");
+ const lastUpdated = document.getElementById("lastUpdated");
+
+ const latitude = Number(tracking?.latitude);
+ const longitude = Number(tracking?.longitude);
+
+ if(
+  tracking &&
+  tracking.latitude !== null &&
+  tracking.longitude !== null &&
+  Number.isFinite(latitude) &&
+  Number.isFinite(longitude) &&
+  Math.abs(latitude) <= 90 &&
+  Math.abs(longitude) <= 180
+ ){
+  const position = [latitude,longitude];
+
+  if(!driverMarker){
+   driverMarker = L.marker(position).addTo(map);
+   driverMarker.bindPopup("Your CATCHY delivery driver");
+  }else{
+   driverMarker.setLatLng(position);
+  }
+
+  map.setView(position,16);
+
+  locationStatus.textContent = "Driver location available";
+
+  if(tracking.updatedAt){
+   const date = new Date(tracking.updatedAt);
+
+   lastUpdated.textContent = Number.isNaN(date.getTime())
+    ? "Driver location received."
+    : "Last location update: " + date.toLocaleString();
+  }else{
+   lastUpdated.textContent = "Driver location received.";
+  }
+ }else{
+  locationStatus.textContent = "Waiting for driver location";
+  lastUpdated.textContent =
+   "Your driver's location will appear here once GPS sharing starts.";
+ }
+}
+
+function displayOrder(order){
+ trackingContent.classList.remove("hidden");
+
+ document.getElementById("orderNumber").textContent =
+  "Order: " + (order.id || currentOrderId);
+
+ document.getElementById("statusPill").textContent =
+  order.status || "Processing";
+
+ document.getElementById("detailOrderId").textContent =
+  order.id || currentOrderId;
+
+ document.getElementById("detailTotal").textContent =
+  formatMoney(order.total);
+
+ document.getElementById("detailType").textContent =
+  order.deliveryType || "—";
+
+ document.getElementById("detailDriver").textContent =
+  order.driverName || "Waiting for assignment";
+
+ updateProgress(order.status || "");
+
+ if(order.deliveryType !== "Delivery"){
+  document.getElementById("locationStatus").textContent =
+   "GPS tracking is for delivery orders";
+  document.getElementById("lastUpdated").textContent =
+   "This order is not marked for delivery.";
+  return;
+ }
+
+ updateDriverLocation(order.tracking || {});
+}
+
+async function loadTracking(){
+ if(!currentOrderId) return;
+
+ try{
+  const response = await fetch(
+   "/api/customer/orders/" +
+   encodeURIComponent(currentOrderId) +
+   "/tracking",
+   {
+    method:"GET",
+    credentials:"same-origin",
+    cache:"no-store",
+    headers:{
+     "Accept":"application/json"
+    }
+   }
+  );
+
+  if(response.status === 401){
+   clearInterval(refreshTimer);
+   window.location.href = "/customer-login.html";
+   return;
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if(!response.ok || !data.success || !data.order){
+   throw new Error(data.error || "We could not find this order in your account.");
+  }
+
+  displayOrder(data.order);
+  setMessage("Your order information is up to date.");
+
+ }catch(error){
+  setMessage(error.message || "Unable to load tracking information.",true);
+ }
+}
+
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+
+ const orderId = orderInput.value.trim();
+
+ if(!orderId){
+  setMessage("Please enter your order number.",true);
+  return;
+ }
+
+ currentOrderId = orderId;
+
+ if(refreshTimer){
+  clearInterval(refreshTimer);
+ }
+
+ trackButton.disabled = true;
+ trackButton.textContent = "LOADING...";
+ trackingContent.classList.add("hidden");
+
+ initialiseMap();
+
+ await loadTracking();
+
+ trackButton.disabled = false;
+ trackButton.textContent = "TRACK MY ORDER";
+
+ refreshTimer = setInterval(loadTracking,5000);
+});
+
+const params = new URLSearchParams(window.location.search);
+const queryOrderId = params.get("id");
+
+if(queryOrderId){
+ orderInput.value = queryOrderId;
+ form.requestSubmit();
+}
+</script>
+
+</body>
+</html>

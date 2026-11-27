@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Confirmation | CATCHY</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f8;color:#30233a;min-height:100vh}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.logo span:nth-child(1){color:#ed3434}.logo span:nth-child(2){color:#2584d8}.logo span:nth-child(3){color:#8a43bd}.logo span:nth-child(4){color:#777}.logo span:nth-child(5){color:#ed852b}.logo span:nth-child(6){color:#51216e}
+nav a{color:#54266f;text-decoration:none;font-weight:bold;margin-left:20px}
+main{max-width:700px;margin:45px auto;padding:0 20px}
+.card{background:white;border-radius:18px;padding:35px;box-shadow:0 5px 20px #00000009;text-align:center}
+.success-icon{width:75px;height:75px;border-radius:50%;background:#e7f5eb;color:#25834c;display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 20px}
+h1{margin-bottom:10px}
+.muted{color:#777;line-height:1.6}
+.order-number{background:#f5eff9;border-radius:12px;padding:18px;margin:25px 0;color:#54266f}
+.order-number strong{display:block;font-size:21px;margin-top:7px}
+.details{text-align:left;border-top:1px solid #eee;margin-top:25px;padding-top:20px}
+.line{display:flex;justify-content:space-between;gap:15px;margin:14px 0}
+.total{font-size:20px;font-weight:bold;color:#54266f;border-top:1px solid #eee;padding-top:18px}
+.actions{display:flex;gap:12px;margin-top:28px}
+button{flex:1;background:#54266f;color:white;border:0;border-radius:9px;padding:14px;font-weight:bold;cursor:pointer}
+button.secondary{background:#eee;color:#54266f}
+.notice{background:#f5eff9;border-radius:10px;padding:14px;text-align:left;color:#624b70;font-size:13px;line-height:1.5;margin-top:20px}
+@media(max-width:600px){header{padding:16px;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}main{margin:25px auto}.card{padding:24px}.actions{flex-direction:column}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo"><span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span></div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/customer-account.html">My Account</a>
+    <a href="/customer-orders.html">My Orders</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <div class="success-icon">✓</div>
+    <h1>Thank You!</h1>
+    <p class="muted">Your order confirmation details will appear here once your order has been successfully placed.</p>
+
+    <div class="order-number">
+      Order Number
+      <strong id="orderNumber">Awaiting confirmation</strong>
+    </div>
+
+    <div class="details">
+      <div class="line"><span class="muted">Order status</span><strong id="status">Awaiting confirmation</strong></div>
+      <div class="line"><span class="muted">Payment status</span><strong id="paymentStatus">Not confirmed</strong></div>
+      <div class="line"><span class="muted">Order total</span><strong id="total">R0.00</strong></div>
+    </div>
+
+    <div class="notice">
+      Your official confirmation and receipt will be displayed here after the server confirms your order and, where applicable, verifies your payment.
+    </div>
+
+    <div class="actions">
+      <button onclick="location.href='/customer-orders.html'">View My Orders</button>
+      <button class="secondary" onclick="location.href='/'">Back to Menu</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const params=new URLSearchParams(location.search);
+const orderId=params.get("order");
+
+if(orderId){
+  document.getElementById("orderNumber").textContent=orderId;
+}
+</script>
+</body>
+</html>

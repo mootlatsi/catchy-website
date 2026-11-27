@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | CATCHY</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f8;color:#30233a}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.logo span:nth-child(1){color:#ed3434}.logo span:nth-child(2){color:#2584d8}.logo span:nth-child(3){color:#8a43bd}.logo span:nth-child(4){color:#777}.logo span:nth-child(5){color:#ed852b}.logo span:nth-child(6){color:#51216e}
+nav a{color:#54266f;text-decoration:none;font-weight:bold;margin-left:20px}
+main{max-width:850px;margin:40px auto;padding:0 20px}
+.card{background:white;border-radius:16px;padding:25px;margin-top:24px;box-shadow:0 5px 20px #00000009}
+h1{margin-bottom:8px}
+.muted{color:#777;line-height:1.5}
+.field{margin-bottom:17px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font:inherit;background:#fafafa}
+button{background:#54266f;color:white;border:0;border-radius:9px;padding:13px 19px;font-weight:bold;cursor:pointer}
+button:hover{background:#3e1955}
+button:disabled{opacity:.6;cursor:not-allowed}
+.notice{background:#f5eff9;padding:14px;border-radius:10px;color:#624b70;font-size:13px;line-height:1.5}
+#message{font-size:14px;margin-top:14px}
+@media(max-width:600px){header{padding:16px;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}main{margin:25px auto}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo"><span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span></div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/customer-account.html">My Account</a>
+    <a href="/customer-orders.html">My Orders</a>
+  </nav>
+</header>
+
+<main>
+  <h1>My Profile</h1>
+  <p class="muted">View and manage your personal account information.</p>
+
+  <section class="card">
+    <h2>Personal Information</h2>
+
+    <form id="profileForm">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" maxlength="100" required autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" readonly>
+        <p class="muted">Your registered email is currently used as your account login.</p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" maxlength="30" autocomplete="tel">
+      </div>
+
+      <div class="notice">
+        Your information is protected by the CATCHY customer account system. Profile editing will be enabled when we connect the update API.
+      </div>
+
+      <p id="message" class="muted"></p>
+      <button type="submit" id="saveButton">Save Changes</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Password & Security</h2>
+    <p class="muted">Keep your account secure by using a strong, unique password.</p>
+    <button onclick="location.href='/forgot-password.html'">Change / Reset Password</button>
+  </section>
+</main>
+
+<script>
+async function loadProfile(){
+  const message=document.getElementById("message");
+
+  try{
+    const response=await fetch("/api/customer/profile",{
+      credentials:"same-origin"
+    });
+
+    if(response.status===401){
+      location.href="/customer-login.html";
+      return;
+    }
+
+    if(!response.ok)throw new Error("Could not load your profile.");
+
+    const result=await response.json();
+    const customer=result.customer||result.profile||result.user||result;
+
+    document.getElementById("name").value=customer.name||"";
+    document.getElementById("email").value=customer.email||"";
+    document.getElementById("phone").value=customer.phone||"";
+
+  }catch(error){
+    message.textContent=error.message;
+  }
+}
+
+document.getElementById("profileForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  document.getElementById("message").textContent=
+    "Your profile update feature will be activated when we connect the backend.";
+});
+
+loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | CATCHY</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8fc;
+    color: #292333;
+}
+
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px #00000008;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -2px;
+}
+
+.logo span:nth-child(1) { color: #e53935; }
+.logo span:nth-child(2) { color: #2584d8; }
+.logo span:nth-child(3) { color: #8737bd; }
+.logo span:nth-child(4) { color: #777; }
+.logo span:nth-child(5) { color: #ef8126; }
+.logo span:nth-child(6) { color: #54266f; }
+
+header a {
+    color: #54266f;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 45px auto;
+    padding: 0 22px;
+}
+
+.welcome {
+    margin-bottom: 30px;
+}
+
+.welcome h1 {
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #777;
+    font-size: 14px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border-radius: 17px;
+    padding: 25px;
+    box-shadow: 0 5px 22px #00000009;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.profile-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #f0e8f5;
+    color: #54266f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.profile-name {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.profile-detail {
+    color: #777;
+    font-size: 13px;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.menu a,
+.menu button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    background: #faf8fc;
+    border: none;
+    text-align: left;
+    color: #292333;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu a:hover,
+.menu button:hover {
+    background: #f0e8f5;
+}
+
+.menu .logout {
+    color: #b42318;
+    background: #fff2f1;
+}
+
+.info {
+    background: #faf8fc;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 15px;
+}
+
+.info h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.info p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.status {
+    font-size: 13px;
+    color: #777;
+    margin-top: 15px;
+}
+
+.error {
+    color: #b42318;
+    background: #fff0f0;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: none;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    padding: 35px 15px;
+}
+
+@media(max-width: 700px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        margin-top: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <span>C</span><span>A</span><span>T</span><span>C</span><span>H</span><span>Y</span>
+    </div>
+    <a href="index.html">Back to Menu</a>
+</header>
+
+<main class="container">
+
+    <div class="welcome">
+        <h1>My Account</h1>
+        <p>Welcome to your CATCHY customer account.</p>
+    </div>
+
+    <div id="errorMessage" class="error"></div>
+
+    <div class="layout">
+
+        <section class="card">
+            <h2>Personal Information</h2>
+
+            <div class="profile-icon" id="profileIcon">C</div>
+
+            <div class="profile-name" id="customerName">
+                Loading...
+            </div>
+
+            <div class="profile-detail" id="customerEmail"></div>
+            <div class="profile-detail" id="customerPhone"></div>
+
+            <p class="status" id="accountStatus">
+                Checking your account...
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Account Menu</h2>
+
+            <div class="menu">
+                <a href="index.html">Browse Food Menu</a>
+                <a href="index.html#cart">My Cart</a>
+                <a href="customer-orders.html">My Orders</a>
+                <a href="customer-addresses.html">Delivery Addresses</a>
+                <a href="customer-payments.html">Payment Methods</a>
+                <a href="customer-profile.html">Personal Information</a>
+                <a href="forgot-password.html">Account Security</a>
+
+                <button type="button" id="logoutButton" class="logout">
+                    Sign Out
+                </button>
+            </div>
+
+            <div class="info" style="margin-top:22px;">
+                <h3>Order History</h3>
+                <p>View your previous orders, check their status and follow your orders through the tracking page.</p>
+            </div>
+
+            <div class="info">
+                <h3>Delivery Addresses</h3>
+                <p>Manage your delivery address information.</p>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    CATCHY — Stick With The Taste.
+</footer>
+
+<script>
+async function loadCustomerAccount() {
+    const errorBox = document.getElementById("errorMessage");
+
+    try {
+        const response = await fetch("/api/customer/profile", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        if (response.status === 401) {
+            window.location.replace("customer-login.html");
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not load your account.");
+        }
+
+        const customer =
+            result.customer ||
+            result.profile ||
+            result.user ||
+            result;
+
+        const name = customer.name || "CATCHY Customer";
+        const email = customer.email || "";
+        const phone = customer.phone || "";
+
+        document.getElementById("customerName").textContent = name;
+        document.getElementById("customerEmail").textContent = email;
+        document.getElementById("customerPhone").textContent = phone;
+
+        document.getElementById("profileIcon").textContent =
+            name.charAt(0).toUpperCase();
+
+        document.getElementById("accountStatus").textContent =
+            "Your account is signed in.";
+
+    } catch (error) {
+        errorBox.style.display = "block";
+        errorBox.textContent = error.message;
+
+        document.getElementById("customerName").textContent =
+            "Account unavailable";
+
+        document.getElementById("accountStatus").textContent =
+            "Please try again.";
+    }
+}
+
+document.getElementById("logoutButton").addEventListener("click", async function() {
+    const button = this;
+    button.disabled = true;
+    button.textContent = "Signing out...";
+
+    try {
+        const response = await fetch("/api/customer/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not sign out. Please try again.");
+        }
+
+        window.location.replace("customer-login.html");
+
+    } catch (error) {
+        const errorBox = document.getElementById("errorMessage");
+        errorBox.style.display = "block";
+        errorBox.textContent = error.message;
+
+        button.disabled = false;
+        button.textContent = "Sign Out";
+    }
+});
+
+loadCustomerAccount();
+</script>
+
+</body>
+</html>

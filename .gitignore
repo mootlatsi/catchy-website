@@ -1,0 +1,16 @@
+
+# Private security credentials
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# Private customer and business records
+data/
+
+# Uploaded customer/business files
+uploads/
+
+# Backups
+CATCHY-BACKUP/
