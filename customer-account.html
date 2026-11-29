@@ -180,6 +180,140 @@ header a {
     display: none;
 }
 
+/* MONTHLY TREAT */
+
+.monthly-treat {
+    margin-top: 24px;
+    border: 1px solid #eee7f2;
+}
+
+.treat-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 15px;
+}
+
+.treat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: #f0e8f5;
+    color: #54266f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.treat-heading h2 {
+    margin-bottom: 5px;
+}
+
+.treat-heading p {
+    color: #777;
+    font-size: 12px;
+}
+
+.treat-intro {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.treat-status {
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #f5f1f8;
+    color: #54266f;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.treat-status.active {
+    background: #eaf7ef;
+    color: #187443;
+}
+
+.treat-status.inactive {
+    background: #f5f1f8;
+    color: #54266f;
+}
+
+.treat-status.warning {
+    background: #fff5e8;
+    color: #945b12;
+}
+
+.treat-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.treat-stat {
+    background: #faf8fc;
+    padding: 15px 12px;
+    border-radius: 11px;
+}
+
+.treat-stat span {
+    display: block;
+    color: #777;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.treat-stat strong {
+    display: block;
+    font-size: 18px;
+    color: #292333;
+    overflow-wrap: anywhere;
+}
+
+.treat-progress {
+    background: #faf8fc;
+    padding: 16px;
+    border-radius: 11px;
+    margin-bottom: 17px;
+}
+
+.treat-progress h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.treat-progress p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.treat-message {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.treat-note {
+    color: #999;
+    font-size: 11px;
+    line-height: 1.6;
+    border-top: 1px solid #eee;
+    padding-top: 13px;
+}
+
+.treat-loading {
+    color: #777;
+    font-size: 13px;
+}
+
 footer {
     text-align: center;
     color: #888;
@@ -194,6 +328,21 @@ footer {
 
     .container {
         margin-top: 30px;
+    }
+
+    .treat-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .treat-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .treat-stat span {
+        margin-bottom: 0;
     }
 }
 </style>
@@ -266,6 +415,67 @@ footer {
 
     </div>
 
+    <!-- MONTHLY TREAT SECTION -->
+
+    <section class="card monthly-treat">
+
+        <div class="treat-heading">
+            <div class="treat-icon">🎁</div>
+            <div>
+                <h2>CATCHY – THE MONTHLY TREAT</h2>
+                <p>Every month, a little something extra from CATCHY.</p>
+            </div>
+        </div>
+
+        <p class="treat-intro">
+            Enjoy your favourite CATCHY food and stand a chance to win
+            a free food surprise delivered to you. The customer with the
+            highest qualifying monthly spend wins the Monthly Treat.
+        </p>
+
+        <div id="treatStatus" class="treat-status">
+            Checking promotion status...
+        </div>
+
+        <div class="treat-stats">
+
+            <div class="treat-stat">
+                <span>Your monthly spending</span>
+                <strong id="treatSpend">R0.00</strong>
+            </div>
+
+            <div class="treat-stat">
+                <span>Qualifying orders</span>
+                <strong id="treatOrders">0</strong>
+            </div>
+
+            <div class="treat-stat">
+                <span>Minimum spend</span>
+                <strong id="treatMinimum">Not set</strong>
+            </div>
+
+        </div>
+
+        <div class="treat-progress">
+            <h3>Your qualification progress</h3>
+            <p id="treatRemaining">
+                Your monthly progress will appear here.
+            </p>
+        </div>
+
+        <p class="treat-message" id="treatMessage">
+            Loading your Monthly Treat information...
+        </p>
+
+        <p class="treat-note">
+            Only qualifying completed and paid orders count towards
+            your monthly spending. Your progress is calculated using
+            your customer account. Promotion rules and prize details
+            are subject to the active promotion settings.
+        </p>
+
+    </section>
+
 </main>
 
 <footer>
@@ -273,6 +483,13 @@ footer {
 </footer>
 
 <script>
+function formatRand(amount) {
+    return new Intl.NumberFormat("en-ZA", {
+        style: "currency",
+        currency: "ZAR"
+    }).format(Number(amount) || 0);
+}
+
 async function loadCustomerAccount() {
     const errorBox = document.getElementById("errorMessage");
 
@@ -325,6 +542,90 @@ async function loadCustomerAccount() {
     }
 }
 
+async function loadMonthlyTreat() {
+    const statusBox = document.getElementById("treatStatus");
+
+    try {
+        const response = await fetch(
+            "/api/customer/monthly-treat/status",
+            {
+                method: "GET",
+                credentials: "same-origin"
+            }
+        );
+
+        if (response.status === 401) {
+            statusBox.textContent =
+                "Please sign in to view your Monthly Treat progress.";
+            statusBox.className = "treat-status warning";
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Unable to load Monthly Treat information."
+            );
+        }
+
+        const promotion = result.promotion || {};
+        const customer = result.customer || {};
+
+        document.getElementById("treatSpend").textContent =
+            formatRand(customer.monthlySpend);
+
+        document.getElementById("treatOrders").textContent =
+            Number(customer.qualifyingOrders || 0);
+
+        document.getElementById("treatMinimum").textContent =
+            Number(customer.minimumSpend) > 0
+                ? formatRand(customer.minimumSpend)
+                : "Not set";
+
+        if (!promotion.active) {
+            statusBox.textContent =
+                "The Monthly Treat promotion is currently inactive.";
+            statusBox.className = "treat-status inactive";
+
+            document.getElementById("treatRemaining").textContent =
+                "The promotion has not started yet. Your account will show your progress when it becomes active.";
+
+        } else if (customer.eligible) {
+            statusBox.textContent =
+                "You have reached the minimum spending requirement!";
+            statusBox.className = "treat-status active";
+
+            document.getElementById("treatRemaining").textContent =
+                "You have qualified for the Monthly Treat minimum spending requirement. Keep enjoying CATCHY!";
+
+        } else {
+            statusBox.textContent =
+                "The Monthly Treat promotion is active. Start building your monthly progress!";
+            statusBox.className = "treat-status active";
+
+            document.getElementById("treatRemaining").textContent =
+                formatRand(customer.amountRemaining) +
+                " more to reach the minimum spending requirement.";
+        }
+
+        if (customer.currentlyLeading && promotion.active) {
+            document.getElementById("treatMessage").textContent =
+                "You're currently leading the qualifying monthly spending! Keep enjoying CATCHY. The final winner is determined when the monthly promotion closes.";
+        } else {
+            document.getElementById("treatMessage").textContent =
+                result.message ||
+                "Your Monthly Treat progress will update as qualifying orders are recorded.";
+        }
+
+    } catch (error) {
+        statusBox.textContent = error.message;
+        statusBox.className = "treat-status warning";
+        document.getElementById("treatMessage").textContent =
+            "Please refresh the page to try again.";
+    }
+}
+
 document.getElementById("logoutButton").addEventListener("click", async function() {
     const button = this;
     button.disabled = true;
@@ -353,6 +654,7 @@ document.getElementById("logoutButton").addEventListener("click", async function
 });
 
 loadCustomerAccount();
+loadMonthlyTreat();
 </script>
 
 </body>

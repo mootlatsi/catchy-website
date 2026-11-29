@@ -9,8 +9,10 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const { rateLimit } = require("express-rate-limit");
+
 const customerAuth = require("./customer-auth");
 const createCustomerOrdersRouter = require("./customer-orders");
+const createMonthlyTreatRouter = require("./monthly-treat");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -43,7 +45,12 @@ function readData(file) {
         const data = JSON.parse(fs.readFileSync(file, "utf8"));
         return Array.isArray(data) ? data : [];
     } catch (error) {
-        console.error("Could not read data file:", path.basename(file), error.message);
+        console.error(
+            "Could not read data file:",
+            path.basename(file),
+            error.message
+        );
+
         return [];
     }
 }
@@ -133,8 +140,10 @@ app.get(
             const orders = readData(ORDERS_FILE);
 
             const order = orders.find(item =>
-                (String(item.id) === String(req.params.id) ||
-                 String(item.orderNumber) === String(req.params.id)) &&
+                (
+                    String(item.id) === String(req.params.id) ||
+                    String(item.orderNumber) === String(req.params.id)
+                ) &&
                 String(item.customerId || "") === String(customerId || "")
             );
 
@@ -146,6 +155,7 @@ app.get(
 
             res.json({
                 success: true,
+
                 order: {
                     id: order.id,
                     status: order.status,
@@ -153,6 +163,7 @@ app.get(
                     deliveryType: order.deliveryType,
                     createdAt: order.createdAt,
                     driverName: order.driverName || null,
+
                     tracking: order.tracking || {
                         status: "Awaiting driver",
                         latitude: null,
@@ -185,6 +196,21 @@ app.use(
     })
 );
 
+// --------------------------------------------------
+// CUSTOMER: CATCHY MONTHLY TREAT
+// --------------------------------------------------
+
+app.use(
+    "/api/customer/monthly-treat",
+    createMonthlyTreatRouter({
+        ordersFile: ORDERS_FILE,
+        settingsFile: path.join(DATA_DIR, "monthly-treat.json"),
+        requireCustomer: customerAuth.requireCustomer,
+        getCustomerId: customerAuth.getCustomerId
+    })
+);
+
+// Customer registration, login, logout and account routes.
 app.use("/api/customer", customerAuth);
 
 // --------------------------------------------------
@@ -198,7 +224,9 @@ function getAdminSession(req) {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
         return decoded.role === "admin" ? decoded : null;
+
     } catch {
         return null;
     }
@@ -233,11 +261,13 @@ const adminLoginLimiter = rateLimit({
     limit: 10,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+
     message: {
         error: "Too many login attempts. Please try again in 15 minutes."
     }
 });
 
+// Admin login
 app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
     try {
         const email = String(req.body.email || "").trim().toLowerCase();
@@ -298,11 +328,14 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
     }
 });
 
+// Admin session
 app.get("/api/admin/session", (req, res) => {
     const admin = getAdminSession(req);
 
     if (!admin) {
-        return res.status(401).json({ authenticated: false });
+        return res.status(401).json({
+            authenticated: false
+        });
     }
 
     res.json({
@@ -311,6 +344,7 @@ app.get("/api/admin/session", (req, res) => {
     });
 });
 
+// Admin logout
 app.post("/api/admin/logout", (req, res) => {
     res.clearCookie(ADMIN_COOKIE, {
         httpOnly: true,
@@ -325,6 +359,17 @@ app.post("/api/admin/logout", (req, res) => {
     });
 });
 
+// Protect admin API routes registered after this point.
+// Login, session and logout remain accessible above.
+app.use("/api/admin", requireAdmin);
+// CATCHY – THE MONTHLY TREAT ADMIN
+app.use(
+    "/api/admin/monthly-treat",
+    createMonthlyTreatRouter.createAdminRouter({
+        ordersFile: ORDERS_FILE,
+        settingsFile: path.join(DATA_DIR, "monthly-treat.json")
+    })
+);
 // --------------------------------------------------
 // DRIVER AUTHENTICATION
 // --------------------------------------------------
@@ -378,6 +423,7 @@ const driverLoginLimiter = rateLimit({
     limit: 8,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+
     message: {
         error: "Too many driver login attempts. Please try again later."
     }
@@ -443,6 +489,7 @@ app.post("/api/driver/login", driverLoginLimiter, async (req, res) => {
 
         res.json({
             success: true,
+
             driver: {
                 id: driver.id,
                 name: driver.name,
@@ -476,7 +523,9 @@ app.post("/api/driver/logout", (req, res) => {
         path: "/"
     });
 
-    res.json({ success: true });
+    res.json({
+        success: true
+    });
 });
 
 // --------------------------------------------------
@@ -484,7 +533,7 @@ app.post("/api/driver/logout", (req, res) => {
 // --------------------------------------------------
 
 // View drivers without exposing password hashes.
-app.get("/api/admin/drivers", requireAdmin, (req, res) => {
+app.get("/api/admin/drivers", (req, res) => {
     const drivers = readData(DRIVERS_FILE).map(driver => ({
         id: driver.id,
         name: driver.name,
@@ -497,7 +546,7 @@ app.get("/api/admin/drivers", requireAdmin, (req, res) => {
 });
 
 // Create a driver account.
-app.post("/api/admin/drivers", requireAdmin, async (req, res) => {
+app.post("/api/admin/drivers", async (req, res) => {
     try {
         const name = String(req.body.name || "").trim();
         const email = String(req.body.email || "").trim().toLowerCase();
@@ -515,7 +564,10 @@ app.post("/api/admin/drivers", requireAdmin, async (req, res) => {
             });
         }
 
-        if (password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+        if (
+            password.length < 12 ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
             return res.status(400).json({
                 error: "Driver passwords must be at least 12 characters and no more than 72 bytes."
             });
@@ -545,6 +597,7 @@ app.post("/api/admin/drivers", requireAdmin, async (req, res) => {
 
         res.status(201).json({
             success: true,
+
             driver: {
                 id: driver.id,
                 name: driver.name,
@@ -563,7 +616,7 @@ app.post("/api/admin/drivers", requireAdmin, async (req, res) => {
 });
 
 // Activate or deactivate a driver.
-app.put("/api/admin/drivers/:id", requireAdmin, (req, res) => {
+app.put("/api/admin/drivers/:id", (req, res) => {
     const drivers = readData(DRIVERS_FILE);
 
     const driver = drivers.find(item => item.id === req.params.id);
@@ -626,6 +679,7 @@ app.use((req, res, next) => {
         "/server.js",
         "/customer-auth.js",
         "/customer-orders.js",
+        "/monthly-treat.js",
         "/setup-admin.js",
         "/package.json",
         "/package-lock.json",
@@ -644,9 +698,6 @@ app.use((req, res, next) => {
 
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use(express.static(__dirname));
-
-// All admin API routes below this point require admin authentication.
-app.use("/api/admin", requireAdmin);
 
 // --------------------------------------------------
 // CUSTOMER: AVAILABLE PRODUCTS
@@ -797,7 +848,9 @@ app.delete("/api/admin/products/:id", (req, res) => {
         products.filter(item => item.id !== req.params.id)
     );
 
-    res.json({ success: true });
+    res.json({
+        success: true
+    });
 });
 
 // --------------------------------------------------
@@ -915,6 +968,13 @@ app.post("/api/orders", (req, res) => {
 
         status: "Pending",
 
+        // Orders remain unpaid until a verified payment
+        // provider notification confirms the transaction.
+        paymentStatus: "Unpaid",
+        paymentProvider: null,
+        paymentReference: null,
+        paidAt: null,
+
         driverId: null,
         driverName: null,
 
@@ -979,13 +1039,18 @@ app.put("/api/admin/orders/:id", (req, res) => {
 
     order.status = req.body.status;
 
-    if (!order.tracking) order.tracking = {};
+    if (!order.tracking) {
+        order.tracking = {};
+    }
 
     order.tracking.status = req.body.status;
 
+    // Changing an order's status does not change its payment status.
     saveData(ORDERS_FILE, orders);
 
-    res.json({ success: true });
+    res.json({
+        success: true
+    });
 });
 
 // --------------------------------------------------
@@ -1038,7 +1103,9 @@ app.put("/api/admin/orders/:id/assign-driver", (req, res) => {
     order.driverId = driver.id;
     order.driverName = driver.name;
 
-    if (!order.tracking) order.tracking = {};
+    if (!order.tracking) {
+        order.tracking = {};
+    }
 
     order.tracking.status = "Driver assigned";
     order.tracking.latitude = null;
@@ -1052,6 +1119,7 @@ app.put("/api/admin/orders/:id/assign-driver", (req, res) => {
     res.json({
         success: true,
         message: "Driver assigned successfully.",
+
         order: {
             id: order.id,
             driverId: order.driverId,
@@ -1158,7 +1226,9 @@ app.post("/api/driver/update-location", requireDriver, (req, res) => {
         });
     }
 
-    if (!order.tracking) order.tracking = {};
+    if (!order.tracking) {
+        order.tracking = {};
+    }
 
     order.tracking.latitude = latitude;
     order.tracking.longitude = longitude;
@@ -1167,6 +1237,7 @@ app.post("/api/driver/update-location", requireDriver, (req, res) => {
 
     order.status = requestedStatus || "On the way";
 
+    // GPS and delivery completion do not verify payment.
     saveData(ORDERS_FILE, orders);
 
     res.json({
@@ -1182,7 +1253,7 @@ app.post("/api/driver/update-location", requireDriver, (req, res) => {
 
 // The old public endpoints /api/track/:id and
 // /api/orders/:id/tracking are intentionally not registered.
-// Customer tracking will use the authenticated customer account API.
+// Customer tracking uses the authenticated customer account API.
 
 // --------------------------------------------------
 // ERROR HANDLING

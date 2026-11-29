@@ -196,6 +196,49 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div id="cartItems"></div>
  <div class="cart-total"><span>Total</span><span id="cartTotal">R0.00</span></div>
  <div class="checkout-form">
+
+  <label for="customerName">Full name</label>
+  <input
+    type="text"
+    id="customerName"
+    placeholder="Enter your full name"
+    maxlength="100"
+    required
+  >
+
+  <label for="customerPhone">Phone number</label>
+  <input
+    type="tel"
+    id="customerPhone"
+    placeholder="Enter your phone number"
+    maxlength="30"
+    required
+  >
+
+  <label for="deliveryType">Order type</label>
+  <select id="deliveryType">
+    <option value="Delivery">Delivery</option>
+    <option value="Collection">Collection</option>
+  </select>
+
+  <label for="deliveryAddress">Delivery address</label>
+  <textarea
+    id="deliveryAddress"
+    rows="3"
+    placeholder="Enter your full delivery address"
+  ></textarea>
+
+  <p class="notice">
+    For collection, choose Collection above. No delivery address is needed.
+  </p>
+
+  <div class="message" id="checkoutMessage"></div>
+
+  <button class="primary-button" id="checkoutButton">
+    Place Order
+  </button>
+
+</div>
   <label for="deliveryType">Order type</label>
   <select id="deliveryType"><option value="Delivery">Delivery</option><option value="Collection">Collection</option></select>
   <label for="deliveryAddress">Delivery address</label>
@@ -343,12 +386,13 @@ async function checkout(){
   quantity:item.quantity
  }));
  const payload={
+  customer:document.getElementById("customerName").value.trim(),
+  phone:document.getElementById("customerPhone").value.trim(),
   items:orderItems,
   total:cart.reduce((s,x)=>s+x.price*x.quantity,0),
   deliveryType:deliveryType,
   orderType:deliveryType,
-  address:deliveryType==="Delivery"?address:"",
-  deliveryAddress:deliveryType==="Delivery"?address:""
+  address:deliveryType==="Delivery"?address:""
  };
 
  button.disabled=true;button.textContent="Submitting order...";
